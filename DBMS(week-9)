@@ -1,0 +1,93 @@
+mysql> use database;
+mysql> select Ssn from employee;
++-----------+
+| Ssn       |
++-----------+
+| 888665555 |
+| 987654321 |
+| 987987987 |
+| 999887777 |
+| 123456789 |
+| 333445555 |
+| 453453453 |
+| 666884444 |
++-----------+
+mysql> select Salary from employee;
++----------+
+| Salary   |
++----------+
+| 30000.00 |
+| 40000.00 |
+| 25000.00 |
+| 38000.00 |
+| 55000.00 |
+| 43000.00 |
+| 25000.00 |
+| 25000.00 |
++----------+
+mysql> select * from employee where Dno=5;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+mysql> select * from department where Dname='Research';
++----------+---------+-----------+----------------+
+| Dname    | Dnumber | mgr_ssn   | Mgr_start_date |
++----------+---------+-----------+----------------+
+| Research |       5 | 333445555 | 1988-05-22     |
++----------+---------+-----------+----------------+
+mysql> select distinct(salary) from employee;
++----------+
+| salary   |
++----------+
+| 30000.00 |
+| 40000.00 |
+| 25000.00 |
+| 38000.00 |
+| 55000.00 |
+| 43000.00 |
++----------+
+mysql> select * from project p where exists(select * from department d where p.Pnumber=d.Dnumber);
++----------+---------+-----------+------+
+| Pname    | Pnumber | Plocation | Dnum |
++----------+---------+-----------+------+
+| ProductX |       1 | Bellaire  |    5 |
++----------+---------+-----------+------+
+
+mysql> select Fname from employee where Address like "%Houston,Tx%";
++----------+
+| Fname    |
++----------+
+| John     |
+| Franklin |
+| Joyce    |
+| James    |
+| Ahmad    |
++----------+
+mysql> select Fname from employee where year(Bdate)>=1950 and year(Bdate)<=1960;
++----------+
+| Fname    |
++----------+
+| Franklin |
++----------+
+mysql> select Salary+Salary*10/100 from employee where Dno in(select Dnum from project where Pname="productx");
++----------------------+
+| Salary+Salary*10/100 |
++----------------------+
+|         33000.000000 |
+|         44000.000000 |
+|         27500.000000 |
+|         41800.000000 |
++----------------------+
+mysql> select Fname from employee where Super_ssn is NULL;
++-------+
+| Fname |
++-------+
+| James |
++-------+
+mysql> commit;
+

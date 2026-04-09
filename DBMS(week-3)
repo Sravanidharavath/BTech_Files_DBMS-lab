@@ -1,0 +1,257 @@
+ysql> create database teacher;
+ERROR 1007 (HY000): Can't create database 'teacher'; database exists
+mysql> create database teach;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use teach;
+Database changed
+mysql> create table teach(slNo char(5),sID char(10),Sname varchar(20),Sbranch char(5));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into teach values(1,'b200032','sravani','CSE');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into teach values(2,'b200034','pavan','ECE');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into teach values(3,'b200035','pooja','CSE');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into teach values(4,'b200036','anu','civil');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from teach;
++------+---------+---------+---------+
+| slNo | sID     | Sname   | Sbranch |
++------+---------+---------+---------+
+| 1    | b200032 | sravani | CSE     |
+| 2    | b200034 | pavan   | ECE     |
+| 3    | b200035 | pooja   | CSE     |
+| 4    | b200036 | anu     | civil   |
++------+---------+---------+---------+
+4 rows in set (0.00 sec)
+
+mysql> insert into teach values(5,'b200037','mango','MME');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from teach;
++------+---------+---------+---------+
+| slNo | sID     | Sname   | Sbranch |
++------+---------+---------+---------+
+| 1    | b200032 | sravani | CSE     |
+| 2    | b200034 | pavan   | ECE     |
+| 3    | b200035 | pooja   | CSE     |
+| 4    | b200036 | anu     | civil   |
+| 5    | b200037 | mango   | MME     |
++------+---------+---------+---------+
+5 rows in set (0.00 sec)
+
+mysql> alter table teach add class char(5);
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | NULL  |
+| 2    | b200034 | pavan   | ECE     | NULL  |
+| 3    | b200035 | pooja   | CSE     | NULL  |
+| 4    | b200036 | anu     | civil   | NULL  |
+| 5    | b200037 | mango   | MME     | NULL  |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class=E-1;
+ERROR 1054 (42S22): Unknown column 'E' in 'field list'
+mysql> update teach set class;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+mysql> update teach set class='E-1' where sID='b200032';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-1   |
+| 2    | b200034 | pavan   | ECE     | NULL  |
+| 3    | b200035 | pooja   | CSE     | NULL  |
+| 4    | b200036 | anu     | civil   | NULL  |
+| 5    | b200037 | mango   | MME     | NULL  |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where Sname='sravani','pavan';
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ','pavan'' at line 1
+mysql> update teach set class='E-2' where Sname='pavan' and Sbranch='CSE';
+Query OK, 0 rows affected (0.01 sec)
+Rows matched: 0  Changed: 0  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-1   |
+| 2    | b200034 | pavan   | ECE     | NULL  |
+| 3    | b200035 | pooja   | CSE     | NULL  |
+| 4    | b200036 | anu     | civil   | NULL  |
+| 5    | b200037 | mango   | MME     | NULL  |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where ID='b200034';
+ERROR 1054 (42S22): Unknown column 'ID' in 'where clause'
+mysql> update teach set class='E-2' where sID='b200034';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-1   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | NULL  |
+| 4    | b200036 | anu     | civil   | NULL  |
+| 5    | b200037 | mango   | MME     | NULL  |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where Sname='pooja';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-1   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | E-2   |
+| 4    | b200036 | anu     | civil   | NULL  |
+| 5    | b200037 | mango   | MME     | NULL  |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where Sbranch='civil' and Sname='mango';
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 0  Changed: 0  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-1   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | E-2   |
+| 4    | b200036 | anu     | civil   | NULL  |
+| 5    | b200037 | mango   | MME     | NULL  |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where Sname='anu';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> update teach set class='E-2' where Sbranch='MME';
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-1   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | E-2   |
+| 4    | b200036 | anu     | civil   | E-2   |
+| 5    | b200037 | mango   | MME     | E-2   |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class=''
+    -> ;
+Query OK, 5 rows affected (0.01 sec)
+Rows matched: 5  Changed: 5  Warnings: 0
+
+mysql> update teach set class='E-2' where slNo='1';
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-2   |
+| 2    | b200034 | pavan   | ECE     |       |
+| 3    | b200035 | pooja   | CSE     |       |
+| 4    | b200036 | anu     | civil   |       |
+| 5    | b200037 | mango   | MME     |       |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where slNo='2';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-2   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     |       |
+| 4    | b200036 | anu     | civil   |       |
+| 5    | b200037 | mango   | MME     |       |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where 
+    -> Sname='pooja';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-2   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | E-2   |
+| 4    | b200036 | anu     | civil   |       |
+| 5    | b200037 | mango   | MME     |       |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where Sbranch='MME';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-2   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | E-2   |
+| 4    | b200036 | anu     | civil   |       |
+| 5    | b200037 | mango   | MME     | E-2   |
++------+---------+---------+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> update teach set class='E-2' where Sname='anu';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from teach;
++------+---------+---------+---------+-------+
+| slNo | sID     | Sname   | Sbranch | class |
++------+---------+---------+---------+-------+
+| 1    | b200032 | sravani | CSE     | E-2   |
+| 2    | b200034 | pavan   | ECE     | E-2   |
+| 3    | b200035 | pooja   | CSE     | E-2   |
+| 4    | b200036 | anu     | civil   | E-2   |
+| 5    | b200037 | mango   | MME     | E-2   |
++------+---------+---------+---------+-------+
+

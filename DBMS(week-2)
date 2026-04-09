@@ -1,0 +1,124 @@
+sudo mysql
+[sudo] password for user: 
+Sorry, try again.
+[sudo] password for user: 
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 9
+Server version: 8.0.35-0ubuntu0.20.04.1 (Ubuntu)
+
+Copyright (c) 2000, 2023, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> create database stu;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use stu;
+Database changed
+mysql> create table stu(sLNO char(5),ID char(10),Name varchar(20),Branch char(5),marks integer,grade char(3));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into stu values(1,'B200030','puja','CSE',90,'A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into stu values(2,'B200031','sravani','CSE',75,'B');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into stu values(3,'B200032','pavani','CSE',89,'A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into stu values(4,'B200033','anusha','ECE',65,'C');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into stu values(5,'B200034','pavan','EEE',55,'D');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from stu;
++------+---------+---------+--------+-------+-------+
+| sLNO | ID      | Name    | Branch | marks | grade |
++------+---------+---------+--------+-------+-------+
+| 1    | B200030 | puja    | CSE    |    90 | A     |
+| 2    | B200031 | sravani | CSE    |    75 | B     |
+| 3    | B200032 | pavani  | CSE    |    89 | A     |
+| 4    | B200033 | anusha  | ECE    |    65 | C     |
+| 5    | B200034 | pavan   | EEE    |    55 | D     |
++------+---------+---------+--------+-------+-------+
+5 rows in set (0.00 sec)
+
+mysql> Alter stu change Branch class char(5);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'stu change Branch class char(5)' at line 1
+mysql> alter stu change Branch class char(6);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'stu change Branch class char(6)' at line 1
+mysql> alter table stu change Branch class char(6);
+Query OK, 5 rows affected (0.03 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> select * from stu;
++------+---------+---------+-------+-------+-------+
+| sLNO | ID      | Name    | class | marks | grade |
++------+---------+---------+-------+-------+-------+
+| 1    | B200030 | puja    | CSE   |    90 | A     |
+| 2    | B200031 | sravani | CSE   |    75 | B     |
+| 3    | B200032 | pavani  | CSE   |    89 | A     |
+| 4    | B200033 | anusha  | ECE   |    65 | C     |
+| 5    | B200034 | pavan   | EEE   |    55 | D     |
++------+---------+---------+-------+-------+-------+
+5 rows in set (0.00 sec)
+
+mysql> alter table stu add attend char(7);
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * fron stu;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'fron stu' at line 1
+mysql> select * from stu;
++------+---------+---------+-------+-------+-------+--------+
+| sLNO | ID      | Name    | class | marks | grade | attend |
++------+---------+---------+-------+-------+-------+--------+
+| 1    | B200030 | puja    | CSE   |    90 | A     | NULL   |
+| 2    | B200031 | sravani | CSE   |    75 | B     | NULL   |
+| 3    | B200032 | pavani  | CSE   |    89 | A     | NULL   |
+| 4    | B200033 | anusha  | ECE   |    65 | C     | NULL   |
+| 5    | B200034 | pavan   | EEE   |    55 | D     | NULL   |
++------+---------+---------+-------+-------+-------+--------+
+5 rows in set (0.00 sec)
+
+mysql>  alter table stu change class Branch char(8);
+Query OK, 5 rows affected (0.04 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> select * from stu;
++------+---------+---------+--------+-------+-------+--------+
+| sLNO | ID      | Name    | Branch | marks | grade | attend |
++------+---------+---------+--------+-------+-------+--------+
+| 1    | B200030 | puja    | CSE    |    90 | A     | NULL   |
+| 2    | B200031 | sravani | CSE    |    75 | B     | NULL   |
+| 3    | B200032 | pavani  | CSE    |    89 | A     | NULL   |
+| 4    | B200033 | anusha  | ECE    |    65 | C     | NULL   |
+| 5    | B200034 | pavan   | EEE    |    55 | D     | NULL   |
++------+---------+---------+--------+-------+-------+--------+
+5 rows in set (0.00 sec)
+
+mysql> alter table stu add class after Branch char(10);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'after Branch char(10)' at line 1
+mysql> alter table stu add class char(10) after Branch;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * from stu;
++------+---------+---------+--------+-------+-------+-------+--------+
+| sLNO | ID      | Name    | Branch | class | marks | grade | attend |
++------+---------+---------+--------+-------+-------+-------+--------+
+| 1    | B200030 | puja    | CSE    | NULL  |    90 | A     | NULL   |
+| 2    | B200031 | sravani | CSE    | NULL  |    75 | B     | NULL   |
+| 3    | B200032 | pavani  | CSE    | NULL  |    89 | A     | NULL   |
+| 4    | B200033 | anusha  | ECE    | NULL  |    65 | C     | NULL   |
+| 5    | B200034 | pavan   | EEE    | NULL  |    55 | D     | NULL   |
++------+---------+---------+--------+-------+-------+-------+--------+
+5 rows in set (0.00 sec)
+
+

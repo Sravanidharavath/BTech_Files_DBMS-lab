@@ -1,0 +1,348 @@
+mysql> create database sale;
+Query OK, 1 row affected (0.00 sec)
+
+mysql> create table salesperson(sid char(10),sname varchar(20),age integer);
+ERROR 1046 (3D000): No database selected
+mysql> use sale;
+Database changed
+mysql> create table salesperson(sid char(10),sname varchar(20),age integer);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> select * from salesperson;
+Empty set (0.01 sec)
+
+mysql> insert into salesperson(10,'ramana',25);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '10,'ramana',25)' at line 1
+mysql> insert into salesperson values(10,'ramana',25);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into salesperson values(11,'raju',30),insert into salesperson values(12,'vimala',28);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'insert into salesperson values(12,'vimala',28)' at line 1
+mysql> insert into salesperson values(11,'raju',30);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into salesperson values(12,'vimala',28);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from salesperson;
++------+--------+------+
+| sid  | sname  | age  |
++------+--------+------+
+| 10   | ramana |   25 |
+| 11   | raju   |   30 |
+| 12   | vimala |   28 |
++------+--------+------+
+3 rows in set (0.00 sec)
+
+mysql> alter table salesperson add constraint salesperson primary key(sid);
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> drop database sale;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> create database sale;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use sale;
+Database changed
+mysql> create table salesperson(sid char(10),sname varchar(20),age integer,primary key(sid));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> select * from salesperson;
+Empty set (0.00 sec)
+
+mysql> insert into salesperson values(10,'ramana',25);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into salesperson values(11,'raju',30);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into salesperson values(12,'vimala',28);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from salesperson;
++-----+--------+------+
+| sid | sname  | age  |
++-----+--------+------+
+| 10  | ramana |   25 |
+| 11  | raju   |   30 |
+| 12  | vimala |   28 |
++-----+--------+------+
+3 rows in set (0.00 sec)
+
+mysql> desc salesperson;
++-------+-------------+------+-----+---------+-------+
+| Field | Type        | Null | Key | Default | Extra |
++-------+-------------+------+-----+---------+-------+
+| sid   | char(10)    | NO   | PRI | NULL    |       |
+| sname | varchar(20) | YES  |     | NULL    |       |
+| age   | int         | YES  |     | NULL    |       |
++-------+-------------+------+-----+---------+-------+
+3 rows in set (0.01 sec)
+
+mysql> create table product(pid integer,pname varchar(20),rating integer,categor
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> insert into product values(101,'yipple',6,'noodles');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into product values(111,'maggie',8,'noodles');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into product values(121,'goodday',8,'biscuits');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from product;
++-----+---------+--------+----------+
+| pid | pname   | rating | category |
++-----+---------+--------+----------+
+| 101 | yipple  |      6 | noodles  |
+| 111 | maggie  |      8 | noodles  |
+| 121 | goodday |      8 | biscuits |
++-----+---------+--------+----------+
+3 rows in set (0.00 sec)
+
+mysql> desc product;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| pid      | int         | NO   | PRI | NULL    |       |
+| pname    | varchar(20) | YES  |     | NULL    |       |
+| rating   | int         | YES  |     | NULL    |       |
+| category | varchar(20) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+4 rows in set (0.00 sec)
+
+mysql> create table sales(sid integer,pid integer,daydate,primary key(sid,pid,day),foreign key sales(sid),references salesperson(sid),foreign key sales(pid),references product(pid));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ',primary key(sid,pid,day),foreign key sales(sid),references salesperson(sid),for' at line 1
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid)references salesperson(sid),foreign key sales(pid)references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid)
+references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid)
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> drop database product;
+ERROR 1008 (HY000): Can't drop database 'product'; database doesn't exist
+mysql> drop table product;
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> create table product(pid integer,pname varchar(20),rating integer,category varchar(20),primary key(pid));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into product values(101,'yipple',6,'noodles');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into product values(111,'maggie',8,'noodles');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into product values(121,'goodday',8,'biscuits');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from product;
++-----+---------+--------+----------+
+| pid | pname   | rating | category |
++-----+---------+--------+----------+
+| 101 | yipple  |      6 | noodles  |
+| 111 | maggie  |      8 | noodles  |
+| 121 | goodday |      8 | biscuits |
++-----+---------+--------+----------+
+3 rows in set (0.00 sec)
+
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid)
+references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid)
+references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> drop table sales;
+ERROR 1051 (42S02): Unknown table 'sale.sales'
+mysql> create table sales(sid integer,pid integer,daydate,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid) references product(pid));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ',primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),for' at line 1
+mysql> create table sales(sid integer,pid integer,daydate,primary key(sid,pid,day),foreign key(sid) references salesperson(sid),foreign key(pid) references product(pid));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ',primary key(sid,pid,day),foreign key(sid) references salesperson(sid),foreign k' at line 1
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key(sid) references salesperson(sid),foreign key(pid) references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key(sid) references salesperson(sid),foreign key(pid) references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid)
+references product(pid));
+ERROR 3780 (HY000): Referencing column 'sid' and referenced column 'sid' in foreign key constraint 'sales_ibfk_1' are incompatible.
+mysql> select * from product;
++-----+---------+--------+----------+
+| pid | pname   | rating | category |
++-----+---------+--------+----------+
+| 101 | yipple  |      6 | noodles  |
+| 111 | maggie  |      8 | noodles  |
+| 121 | goodday |      8 | biscuits |
++-----+---------+--------+----------+
+3 rows in set (0.00 sec)
+
+mysql> select * from salesperson;
++-----+--------+------+
+| sid | sname  | age  |
++-----+--------+------+
+| 10  | ramana |   25 |
+| 11  | raju   |   30 |
+| 12  | vimala |   28 |
++-----+--------+------+
+3 rows in set (0.00 sec)
+
+mysql> desc salesperson;
++-------+-------------+------+-----+---------+-------+
+| Field | Type        | Null | Key | Default | Extra |
++-------+-------------+------+-----+---------+-------+
+| sid   | char(10)    | NO   | PRI | NULL    |       |
+| sname | varchar(20) | YES  |     | NULL    |       |
+| age   | int         | YES  |     | NULL    |       |
++-------+-------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> desc product;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| pid      | int         | NO   | PRI | NULL    |       |
+| pname    | varchar(20) | YES  |     | NULL    |       |
+| rating   | int         | YES  |     | NULL    |       |
+| category | varchar(20) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+4 rows in set (0.00 sec)
+
+mysql>      alter table salesperson modify(sid integer);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(sid integer)' at line 1
+mysql>      alter table salesperson modify(sid int);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(sid int)' at line 1
+mysql> drop table salesperson;
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> create table salesperson (sid integer primary key,sname varchar(20),age integer);
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into salesperson values(10,'ramana',25),(11,'raju',30),(12,'vimala',28);
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> select * from salesperson;
++-----+--------+------+
+| sid | sname  | age  |
++-----+--------+------+
+|  10 | ramana |   25 |
+|  11 | raju   |   30 |
+|  12 | vimala |   28 |
++-----+--------+------+
+3 rows in set (0.00 sec)
+
+mysql> create table sales(sid integer,pid integer,day date,primary key(sid,pid,day),foreign key sales(sid) references salesperson(sid),foreign key sales(pid)
+references product(pid));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into sales values(10,121,'01/11/15');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into sales values(10,111,'01/11/15');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into sales values(10,111,'02/11/15');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into sales values(11,121,'03/11/15');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into sales values(12,121,'03/11/15');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> select * from sales;
++-----+-----+------------+
+| sid | pid | day        |
++-----+-----+------------+
+|  10 | 111 | 2001-11-15 |
+|  10 | 111 | 2002-11-15 |
+|  10 | 121 | 2001-11-15 |
+|  11 | 121 | 2003-11-15 |
+|  12 | 121 | 2003-11-15 |
++-----+-----+------------+
+5 rows in set (0.01 sec)
+
+mysql> select count(*) from  product where pid in(select pid from sales where sid in(select sid from salesperson where sname='ramana'));
++----------+
+| count(*) |
++----------+
+|        2 |
++----------+
+1 row in set (0.01 sec)
+
+mysql> select pid from product where pid not in(select pid from sales);
++-----+
+| pid |
++-----+
+| 101 |
++-----+
+1 row in set (0.00 sec)
+
+mysql> select count(pid) from product where pid not in(select pid from sales);
++------------+
+| count(pid) |
++------------+
+|          1 |
++------------+
+1 row in set (0.00 sec)
+
+mysql> select count(*)pid from product where pid not in(select pid from sales);
++-----+
+| pid |
++-----+
+|   1 |
++-----+
+1 row in set (0.00 sec)
+
+mysql> select sname,age from salesperson where sid in(select sid from sales);
++--------+------+
+| sname  | age  |
++--------+------+
+| ramana |   25 |
+| raju   |   30 |
+| vimala |   28 |
++--------+------+
+3 rows in set (0.00 sec)
+
+mysql> select sname,age from salesperson where sid in(select sid from sales group by sid having count(*)>=2);
++--------+------+
+| sname  | age  |
++--------+------+
+| ramana |   25 |
++--------+------+
+1 row in set (0.00 sec)
+
+mysql> select sname,age from salesperson where sid in(select sid from sales group by sid having count(*)>2);
++--------+------+
+| sname  | age  |
++--------+------+
+| ramana |   25 |
++--------+------+
+1 row in set (0.00 sec)
+
+mysql> select * from product where rating in(select rating from product where category='yippie');
+Empty set (0.00 sec)
+
+mysql> select * from product group by(select rating from product where category='yippie');
+ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'sale.product.pid' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+mysql> select * from product where pname='yippie'(select rating from product where category='yippie');
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(select rating from product where category='yippie')' at line 1
+mysql> select * from product where rating in(select rating from product where max(rating));
+ERROR 1111 (HY000): Invalid use of group function
+mysql> select * from product where rating>all(select max(rating) from product );
+Empty set (0.01 sec)
+
+mysql> select * from product where rating>6 and category='noodles';
++-----+--------+--------+----------+
+| pid | pname  | rating | category |
++-----+--------+--------+----------+
+| 111 | maggie |      8 | noodles  |
++-----+--------+--------+----------+
+1 row in set (0.00 sec)
+
+mysql> 
+
+

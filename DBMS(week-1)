@@ -1,0 +1,446 @@
+/**sudo mysql
+[sudo] password for user: 
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 10
+Server version: 8.0.35-0ubuntu0.20.04.1 (Ubuntu)
+
+Copyright (c) 2000, 2023, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> create database student;
+ERROR 1007 (HY000): Can't create database 'student'; database exists
+mysql> use student;
+Database changed
+mysql> create table student(ID char(10),Name varchar(20),marks integer,grade char);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into student values('B200032','sravani',100,'A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into student values('B200033','pooja',99,'A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from student;
++---------+---------+-------+-------+
+| ID      | Name    | marks | grade |
++---------+---------+-------+-------+
+| B200032 | sravani |   100 | A     |
+| B200033 | pooja   |    99 | A     |
++---------+---------+-------+-------+
+2 rows in set (0.00 sec)
+
+mysql> insert into student values('B200416','pavan',80,'B');insert into student values('B200581','pavani',65,'C');
+Query OK, 1 row affected (0.01 sec)
+
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from student;
++---------+---------+-------+-------+
+| ID      | Name    | marks | grade |
++---------+---------+-------+-------+
+| B200032 | sravani |   100 | A     |
+| B200033 | pooja   |    99 | A     |
+| B200416 | pavan   |    80 | B     |
+| B200581 | pavani  |    65 | C     |
++---------+---------+-------+-------+
+4 rows in set (0.00 sec)
+
+mysql> update student set Name='pavan';
+Query OK, 3 rows affected (0.01 sec)
+Rows matched: 4  Changed: 3  Warnings: 0
+
+mysql> select * from student
+    -> ;
++---------+-------+-------+-------+
+| ID      | Name  | marks | grade |
++---------+-------+-------+-------+
+| B200032 | pavan |   100 | A     |
+| B200033 | pavan |    99 | A     |
+| B200416 | pavan |    80 | B     |
+| B200581 | pavan |    65 | C     |
++---------+-------+-------+-------+
+4 rows in set (0.00 sec)
+
+mysql> update student set Name='pavan' where ID=B200416;
+ERROR 1054 (42S22): Unknown column 'B200416' in 'where clause'
+mysql> update student set Name='pavan' where ID='B200416';
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+mysql> select * from student;
++---------+-------+-------+-------+
+| ID      | Name  | marks | grade |
++---------+-------+-------+-------+
+| B200032 | pavan |   100 | A     |
+| B200033 | pavan |    99 | A     |
+| B200416 | pavan |    80 | B     |
+| B200581 | pavan |    65 | C     |
++---------+-------+-------+-------+
+4 rows in set (0.00 sec)
+
+mysql> update student set marks=99;
+Query OK, 3 rows affected (0.01 sec)
+Rows matched: 4  Changed: 3  Warnings: 0
+
+mysql> update student set Name='sravani', where ID='B200032';
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'where ID='B200032'' at line 1
+mysql> update student set Name='sravani' where ID='B200032';
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from student;
++---------+---------+-------+-------+
+| ID      | Name    | marks | grade |
++---------+---------+-------+-------+
+| B200032 | sravani |    99 | A     |
+| B200033 | pavan   |    99 | A     |
+| B200416 | pavan   |    99 | B     |
+| B200581 | pavan   |    99 | C     |
++---------+---------+-------+-------+
+4 rows in set (0.00 sec)
+
+mysql> update student set marks=100 where Name='sravani';
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from student;
++---------+---------+-------+-------+
+| ID      | Name    | marks | grade |
++---------+---------+-------+-------+
+| B200032 | sravani |   100 | A     |
+| B200033 | pavan   |    99 | A     |
+| B200416 | pavan   |    99 | B     |
+| B200581 | pavan   |    99 | C     |
++---------+---------+-------+-------+
+4 rows in set (0.01 sec)
+
+mysql> alter table student add branch char;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * from student;
++---------+---------+-------+-------+--------+
+| ID      | Name    | marks | grade | branch |
++---------+---------+-------+-------+--------+
+| B200032 | sravani |   100 | A     | NULL   |
+| B200033 | pavan   |    99 | A     | NULL   |
+| B200416 | pavan   |    99 | B     | NULL   |
+| B200581 | pavan   |    99 | C     | NULL   |
++---------+---------+-------+-------+--------+
+4 rows in set (0.00 sec)
+
+mysql> update student set branch=NULL where grade='A';
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 2  Changed: 0  Warnings: 0
+
+mysql> select * from student;
++---------+---------+-------+-------+--------+
+| ID      | Name    | marks | grade | branch |
++---------+---------+-------+-------+--------+
+| B200032 | sravani |   100 | A     | NULL   |
+| B200033 | pavan   |    99 | A     | NULL   |
+| B200416 | pavan   |    99 | B     | NULL   |
+| B200581 | pavan   |    99 | C     | NULL   |
++---------+---------+-------+-------+--------+
+4 rows in set (0.00 sec)
+
+mysql> update student set branch where ID='B200032';
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'where ID='B200032'' at line 1
+mysql> update student set branch='CSE' where ID='B200032';
+ERROR 1406 (22001): Data too long for column 'branch' at row 1
+mysql> alter table student add branch char(20);
+ERROR 1060 (42S21): Duplicate column name 'branch'
+mysql> select * from student;
++---------+---------+-------+-------+--------+
+| ID      | Name    | marks | grade | branch |
++---------+---------+-------+-------+--------+
+| B200032 | sravani |   100 | A     | NULL   |
+| B200033 | pavan   |    99 | A     | NULL   |
+| B200416 | pavan   |    99 | B     | NULL   |
+| B200581 | pavan   |    99 | C     | NULL   |
++---------+---------+-------+-------+--------+
+4 rows in set (0.00 sec)
+
+mysql> delete from student where marks=99;
+Query OK, 3 rows affected (0.00 sec)
+
+mysql> select * from student;
++---------+---------+-------+-------+--------+
+| ID      | Name    | marks | grade | branch |
++---------+---------+-------+-------+--------+
+| B200032 | sravani |   100 | A     | NULL   |
++---------+---------+-------+-------+--------+
+1 row in set (0.00 sec)
+
+mysql>**/
+
+
+
+
+/**user@user:~$ sudo mysql
+[sudo] password for user: 
+Sorry, try again.
+[sudo] password for user: 
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 8
+Server version: 8.0.35-0ubuntu0.20.04.1 (Ubuntu)
+
+Copyright (c) 2000, 2023, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> create database students
+    -> ;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use students;
+Database changed
+mysql> create table students(sl No. char(5),ID char(10),Name varchar(20),Branch
+char(5),marks integer,grade char);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'No. char(5),ID char(10),Name varchar(20),Branch char(5),marks integer,grade char' at line 1
+mysql> create table students(sl No. char(5),ID char(10),Name varchar(20),Branch
+    -> char(5),marks integer,grade char)
+    -> ;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'No. char(5),ID char(10),Name varchar(20),Branch
+char(5),marks integer,grade char' at line 1
+mysql> create table students(slNo char(5),ID char(10),Name varchar(20),Branch char(5),Subject char(20),marks integer,grade char);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> select * from students;
+Empty set (0.01 sec)
+
+mysql> insert into students values(1,'B200030','Bixapathi','mech','Maths',100,'Ex');
+ERROR 1406 (22001): Data too long for column 'grade' at row 1
+mysql> insert into students values(1,'B200030','Bixapathi','Mech','Maths',100,'X');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from students;
++------+---------+-----------+--------+---------+-------+-------+
+| slNo | ID      | Name      | Branch | Subject | marks | grade |
++------+---------+-----------+--------+---------+-------+-------+
+| 1    | B200030 | Bixapathi | Mech   | Maths   |   100 | X     |
++------+---------+-----------+--------+---------+-------+-------+
+1 row in set (0.00 sec)
+
+mysql> insert into students values(2,'B200031','Manjula','civil','Maths',89,'A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from students;
++------+---------+-----------+--------+---------+-------+-------+
+| slNo | ID      | Name      | Branch | Subject | marks | grade |
++------+---------+-----------+--------+---------+-------+-------+
+| 1    | B200030 | Bixapathi | Mech   | Maths   |   100 | X     |
+| 2    | B200031 | Manjula   | civil  | Maths   |    89 | A     |
++------+---------+-----------+--------+---------+-------+-------+
+2 rows in set (0.00 sec)
+
+mysql> **/
+
+
+ate database students;
+ERROR 1007 (HY000): Can't create database 'students'; database exists
+mysql> create database table;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'table' at line 1
+mysql> create database tables;
+Query OK, 1 row affected (0.00 sec)
+
+mysql> use tables;
+mysql> create table tables(slNo char(5),ID char(10),Name varchar(20),Branch char(5),marks integer,grade char(3));
+Query OK, 0 rows affected (0.02 sec)(5),ID char(10),Name varchar(20),Branch char(5))
+
+mysql> insert into tables values(1,'B200030','poojitha','CSE',90,'A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into tables values(2,'B200031','Anusha','C`SE',75,'B');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into tables values(3,'B200032','Sravani','CSE',95,'Ex');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into tables values(4,'B200033','pavani','CSE','100','Ex');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into tables values(5,'B200034','Pavan','CSE',63,'C');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from tables;
++------+---------+----------+--------+-------+-------+
+| slNo | ID      | Name     | Branch | marks | grade |
++------+---------+----------+--------+-------+-------+
+| 1    | B200030 | poojitha | CSE    |    90 | A     |
+| 2    | B200031 | Anusha   | CSE    |    75 | B     |
+| 3    | B200032 | Sravani  | CSE    |    95 | Ex    |
+| 4    | B200033 | pavani   | CSE    |   100 | Ex    |
+| 5    | B200034 | Pavan    | CSE    |    63 | C     |
++------+---------+----------+--------+-------+-------+
+5 rows in set (0.00 sec)
+
+mysql> select Name from tables where grade='A';
++----------+
+| Name     |
++----------+
+| poojitha |
++----------+
+1 row in set (0.00 sec)
+
+mysql> select Name from tables;
++----------+
+| Name     |
++----------+
+| poojitha |
+| Anusha   |
+| Sravani  |
+| pavani   |
+| Pavan    |
++----------+
+5 rows in set (0.00 sec)
+
+mysql> select ID,grade from tables;
++---------+-------+
+| ID      | grade |
++---------+-------+
+| B200030 | A     |
+| B200031 | B     |
+| B200032 | Ex    |
+| B200033 | Ex    |
+| B200034 | C     |
++---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> select ID,Name from tables where grade='Ex' or Name='Sravani';
++---------+---------+
+| ID      | Name    |
++---------+---------+
+| B200032 | Sravani |
+| B200033 | pavani  |
++---------+---------+
+2 rows in set (0.00 sec)
+
+mysql> select * from tables where Name like'%pav%';
++------+---------+--------+--------+-------+-------+
+| slNo | ID      | Name   | Branch | marks | grade |
++------+---------+--------+--------+-------+-------+
+| 4    | B200033 | pavani | CSE    |   100 | Ex    |
+| 5    | B200034 | Pavan  | CSE    |    63 | C     |
++------+---------+--------+--------+-------+-------+
+2 rows in set (0.00 sec)
+
+mysql> select * from tables where Name like'---sha';
+Empty set (0.00 sec)
+
+mysql> select Name from tables where marks greater than or equal to 90 and marks less than or equal to 100;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'greater than or equal to 90 and marks less than or equal to 100' at line 1
+mysql> select name from tables where marks between 90 and 100;
++----------+
+| name     |
++----------+
+| poojitha |
+| Sravani  |
+| pavani   |
++----------+
+3 rows in set (0.00 sec)
+
+mysql> select ID,Name,marks from tables order by marks desc;
++---------+----------+-------+
+| ID      | Name     | marks |
++---------+----------+-------+
+| B200033 | pavani   |   100 |
+| B200032 | Sravani  |    95 |
+| B200030 | poojitha |    90 |
+| B200031 | Anusha   |    75 |
+| B200034 | Pavan    |    63 |
++---------+----------+-------+
+5 rows in set (0.00 sec)
+
+mysql> select ID,Name,marks from tables order by marks asc;
++---------+----------+-------+
+| ID      | Name     | marks |
++---------+----------+-------+
+| B200034 | Pavan    |    63 |
+| B200031 | Anusha   |    75 |
+| B200030 | poojitha |    90 |
+| B200032 | Sravani  |    95 |
+| B200033 | pavani   |   100 |
++---------+----------+-------+
+5 rows in set (0.01 sec)
+
+mysql> select Name from tables order by Names;
+ERROR 1054 (42S22): Unknown column 'Names' in 'order clause'
+mysql> select Name from tables order by Name;
++----------+
+| Name     |
++----------+
+| Anusha   |
+| Pavan    |
+| pavani   |
+| poojitha |
+| Sravani  |
++----------+
+5 rows in set (0.00 sec)
+
+mysql> select max(marks) from tables;
++------------+
+| max(marks) |
++------------+
+|        100 |
++------------+
+1 row in set (0.01 sec)
+
+mysql> select Name from tables where marks=(select max(marks) from tables);
++--------+
+| Name   |
++--------+
+| pavani |
++--------+
+1 row in set (0.00 sec)
+
+mysql> select * from tables order by marks desc limit 5;
++------+---------+----------+--------+-------+-------+
+| slNo | ID      | Name     | Branch | marks | grade |
++------+---------+----------+--------+-------+-------+
+| 4    | B200033 | pavani   | CSE    |   100 | Ex    |
+| 3    | B200032 | Sravani  | CSE    |    95 | Ex    |
+| 1    | B200030 | poojitha | CSE    |    90 | A     |
+| 2    | B200031 | Anusha   | CSE    |    75 | B     |
+| 5    | B200034 | Pavan    | CSE    |    63 | C     |
++------+---------+----------+--------+-------+-------+
+5 rows in set (0.00 sec)
+
+mysql> select * from tables order by marks desc limit 3;
++------+---------+----------+--------+-------+-------+
+| slNo | ID      | Name     | Branch | marks | grade |
++------+---------+----------+--------+-------+-------+
+| 4    | B200033 | pavani   | CSE    |   100 | Ex    |
+| 3    | B200032 | Sravani  | CSE    |    95 | Ex    |
+| 1    | B200030 | poojitha | CSE    |    90 | A     |
++------+---------+----------+--------+-------+-------+
+3 rows in set (0.00 sec)
+
+mysql> select count(ID) from tables;
++-----------+
+| count(ID) |
++-----------+
+|         5 |
++-----------+
+1 row in set (0.00 sec)
+
+mysql> select count(*) from tables;
++----------+
+| count(*) |
++----------+
+|        5 |
++----------+
+1 row in set (0.00 sec)
+
+
+
+

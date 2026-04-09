@@ -1,0 +1,371 @@
+mysql> create database sailors;
+Query OK, 1 row affected (0.00 sec)
+
+mysql> use sailors;
+Database changed
+mysql> create table sailors(sid integer,sname varchar(20),rating integer,age integer);
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> insert into sailors values(22,'Dustin',7,45);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(29,'Brutus',1,33);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(31,'Lubber',8,55);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(32,'Andy',8,25);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into sailors values(58,'Rusty',10,35);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(64,'Horatio',7,35);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(71,'Zorba',10,16);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(74,'Horatio',9,40);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(85,'Art',3,25);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into sailors values(95,'Bob',3,63);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from sailors;
++------+---------+--------+------+
+| sid  | sname   | rating | age  |
++------+---------+--------+------+
+|   22 | Dustin  |      7 |   45 |
+|   29 | Brutus  |      1 |   33 |
+|   31 | Lubber  |      8 |   55 |
+|   32 | Andy    |      8 |   25 |
+|   58 | Rusty   |     10 |   35 |
+|   64 | Horatio |      7 |   35 |
+|   71 | Zorba   |     10 |   16 |
+|   74 | Horatio |      9 |   40 |
+|   85 | Art     |      3 |   25 |
+|   95 | Bob     |      3 |   63 |
++------+---------+--------+------+
+10 rows in set (0.00 sec)
+
+mysql> create table reserves(sid int,bid int,day data);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'data)' at line 1
+mysql> create table reserves(sid int,bid int,day date);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into reserves values(22,101,1998/10/10);
+ERROR 1292 (22007): Incorrect date value: '19.980000000000000000' for column 'day' at row 1
+mysql> insert into reserves values(22,101,'1998/10/10');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> select * from reserves;
++------+------+------------+
+| sid  | bid  | day        |
++------+------+------------+
+|   22 |  101 | 1998-10-10 |
++------+------+------------+
+1 row in set (0.00 sec)
+
+mysql> insert into reserves values(22,102,'1998/10/10');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(22,103,'1998/10/08');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(22,104,'1998/10/07');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(31,102,'1998/11/10');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(31,103,'1998/11/06');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(31,104,'1998/11/12');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(64,101,'1998/09/05');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(64,102,'1998/09/08');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> insert into reserves values(74,103,'1998/09/08');
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> select * from reserves;
++------+------+------------+
+| sid  | bid  | day        |
++------+------+------------+
+|   22 |  101 | 1998-10-10 |
+|   22 |  102 | 1998-10-10 |
+|   22 |  103 | 1998-10-08 |
+|   22 |  104 | 1998-10-07 |
+|   31 |  102 | 1998-11-10 |
+|   31 |  103 | 1998-11-06 |
+|   31 |  104 | 1998-11-12 |
+|   64 |  101 | 1998-09-05 |
+|   64 |  102 | 1998-09-08 |
+|   74 |  103 | 1998-09-08 |
++------+------+------------+
+10 rows in set (0.00 sec)
+
+mysql> create table boats(bid int,bname varchar(20),color varchar(10));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into boats values(101,'Interlake','blue');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into boats values(102,'Interlake',red);
+ERROR 1054 (42S22): Unknown column 'red' in 'field list'
+mysql> insert into boats values(102,'Interlake','red');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into boats values(103,'Clipper','green');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into boats values(104,'Marine','red');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from boats;
++------+-----------+-------+
+| bid  | bname     | color |
++------+-----------+-------+
+|  101 | Interlake | blue  |
+|  102 | Interlake | red   |
+|  103 | Clipper   | green |
+|  104 | Marine    | red   |
++------+-----------+-------+
+4 rows in set (0.00 sec)
+
+mysql> select sname from sailors;
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> select count(*) from sailors;
++----------+
+| count(*) |
++----------+
+|       10 |
++----------+
+1 row in set (0.01 sec)
+
+mysql> select color from boats;
++-------+
+| color |
++-------+
+| blue  |
+| red   |
+| green |
+| red   |
++-------+
+4 rows in set (0.00 sec)
+
+mysql> select color from boats where bname Interlake;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'Interlake' at line 1
+mysql> select select color from boats where bname 'Interlake';
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'select color from boats where bname 'Interlake'' at line 1
+mysql> select color(Interlake) from boats;
+ERROR 1305 (42000): FUNCTION sailors.color does not exist
+mysql> select rating from sailors where age>40;
++--------+
+| rating |
++--------+
+|      7 |
+|      8 |
+|      3 |
++--------+
+3 rows in set (0.00 sec)
+
+mysql> select color from boats where bname 'Interlake';
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''Interlake'' at line 1
+mysql> select color from boats where bname='Interlake';
++-------+
+| color |
++-------+
+| blue  |
+| red   |
++-------+
+2 rows in set (0.00 sec)
+
+mysql> select sid,sname, from sailors where rating=8;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'from sailors where rating=8' at line 1
+mysql> select sid,sname from sailors where rating=8;
++------+--------+
+| sid  | sname  |
++------+--------+
+|   31 | Lubber |
+|   32 | Andy   |
++------+--------+
+2 rows in set (0.00 sec)
+
+mysql> select rating from sailors where order by rating asc;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'order by rating asc' at line 1
+mysql> select rating from sailors order by rating asc;
++--------+
+| rating |
++--------+
+|      1 |
+|      3 |
+|      3 |
+|      7 |
+|      7 |
+|      8 |
+|      8 |
+|      9 |
+|     10 |
+|     10 |
++--------+
+10 rows in set (0.00 sec)
+
+mysql> select * from sailors order by rating asc;
++------+---------+--------+------+
+| sid  | sname   | rating | age  |
++------+---------+--------+------+
+|   29 | Brutus  |      1 |   33 |
+|   85 | Art     |      3 |   25 |
+|   95 | Bob     |      3 |   63 |
+|   22 | Dustin  |      7 |   45 |
+|   64 | Horatio |      7 |   35 |
+|   31 | Lubber  |      8 |   55 |
+|   32 | Andy    |      8 |   25 |
+|   74 | Horatio |      9 |   40 |
+|   58 | Rusty   |     10 |   35 |
+|   71 | Zorba   |     10 |   16 |
++------+---------+--------+------+
+10 rows in set (0.00 sec)
+
+mysql> select sname from sailors where rating=(select max(rating) from sailors);
++-------+
+| sname |
++-------+
+| Rusty |
+| Zorba |
++-------+
+2 rows in set (0.00 sec)
+
+mysql> select boats id from sailors where id=22;
+ERROR 1054 (42S22): Unknown column 'boats' in 'field list'
+mysql> select id from sailors where id=22;
+ERROR 1054 (42S22): Unknown column 'id' in 'field list'
+mysql> select sid from sailors where id=22;
+ERROR 1054 (42S22): Unknown column 'id' in 'where clause'
+mysql> 
+mysql> select bid from sailors where sid=22;
+ERROR 1054 (42S22): Unknown column 'bid' in 'field list'
+mysql> select bid from boats where sid=22;
+ERROR 1054 (42S22): Unknown column 'sid' in 'where clause'
+mysql> select bid from silors where sid=22;
+ERROR 1146 (42S02): Table 'sailors.silors' doesn't exist
+mysql> select bid from sailors where sid=22;
+ERROR 1054 (42S22): Unknown column 'bid' in 'field list'
+mysql> select * from sailors where sname='Bob';
++------+-------+--------+------+
+| sid  | sname | rating | age  |
++------+-------+--------+------+
+|   95 | Bob   |      3 |   63 |
++------+-------+--------+------+
+1 row in set (0.00 sec)
+
+mysql> select sname from sailors where sname='Bob';
++-------+
+| sname |
++-------+
+| Bob   |
++-------+
+1 row in set (0.00 sec)
+
+mysql> select sname from sailors where age=(select max(age) from sailors);
++-------+
+| sname |
++-------+
+| Bob   |
++-------+
+1 row in set (0.00 sec)
+
+mysql> select sname=(select sid=22);
+ERROR 1054 (42S22): Unknown column 'sname' in 'field list'
+mysql> select bid from reserves where sid=22;
++------+
+| bid  |
++------+
+|  101 |
+|  102 |
+|  103 |
+|  104 |
++------+
+4 rows in set (0.00 sec)
+
+mysql> select bid  from reserves where sname='Dustin';
+ERROR 1054 (42S22): Unknown column 'sname' in 'where clause'
+mysql> select bid from boats where=(select sid from sailors where sname='Dustin');
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '=(select sid from sailors where sname='Dustin')' at line 1
+mysql> select bid from reserves where=(select sid from sailors where sname='Dustin');
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '=(select sid from sailors where sname='Dustin')' at line 1
+mysql> select bid from reserves where sid=(select sid from sailors where sname='Dustin');
++------+
+| bid  |
++------+
+|  101 |
+|  102 |
+|  103 |
+|  104 |
++------+
+4 rows in set (0.00 sec)
+
+mysql> selct count(bid) from reserves where sid=22;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'selct count(bid) from reserves where sid=22' at line 1
+mysql> select count(bid) from reserves where sid=22;
++------------+
+| count(bid) |
++------------+
+|          4 |
++------------+
+1 row in set (0.00 sec)
+
+mysql> select color from boats where sid=31;
+ERROR 1054 (42S22): Unknown column 'sid' in 'where clause'
+mysql> select color from reserves where sid=31;
+ERROR 1054 (42S22): Unknown column 'color' in 'field list'
+mysql> select color from boats where bid=(102,103,104);
+ERROR 1241 (21000): Operand should contain 1 column(s)
+mysql> select color from boats where bid in(102,103,104);
++-------+
+| color |
++-------+
+| red   |
+| green |
+| red   |
++-------+
+3 rows in set (0.00 sec)
+
+mysql> select color from boats where bid in(select bid from reserves where sid=31);
++-------+
+| color |
++-------+
+| red   |
+| green |
+| red   |
++-------+
+3 rows in set (0.00 sec)
+
+mysql> 
+

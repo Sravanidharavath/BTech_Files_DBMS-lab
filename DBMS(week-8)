@@ -1,0 +1,1249 @@
+
+Copyright (c) 2000, 2023, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use database;
+ERROR 1049 (42000): Unknown database 'database'
+mysql> use sailors;
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Database changed
+mysql> select sname from sailors  s where EXISTS (select * from reserves r where r.bid=103 and r.sid=s.sid);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Lubber  |
+| Horatio |
++---------+
+3 rows in set (0.01 sec)
+
+mysql> select sname from sailors where sid in(select sid from reserves where bid =103);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Lubber  |
+| Horatio |
++---------+
+3 rows in set (0.00 sec)
+
+mysql> select sname from sailors  s where EXISTS (select sid from reserves r where r.bid=103 and r.sid=s.sid);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Lubber  |
+| Horatio |
++---------+
+3 rows in set (0.00 sec)
+
+mysql> select sname from sailors s where exists(select sid from reserves r group by r.sid=s.sid having count(*)>=2);
+ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'sailors.r.sid' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+mysql> select sname from sailors s where exists(select * from reserves r group by sid having count(*)>=2);
+ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'sailors.r.bid' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+mysql> select count(*) from boats where(select sid from reserves group by sid having count(*)=2);
++----------+
+| count(*) |
++----------+
+|        4 |
++----------+
+1 row in set (0.01 sec)
+
+mysql> select sname,count(*) from boats where(select sid from reserves group by sid having count(*)=2);
+ERROR 1054 (42S22): Unknown column 'sname' in 'field list'
+mysql> select sname from sailors where exists(select sid from reserves where sid having count(*)=2);
+ERROR 1140 (42000): In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'sailors.reserves.sid'; this is incompatible with sql_mode=only_full_group_by
+mysql> select sname from sailors where exists(select sid from reserves group by sid having count(*)=2);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> select sname from sailors where exists(select sid from reserves group by sid having count(*)>2);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> select sname from sailors where exists(select sid from reserves r group by sid having count(*)>2);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> commit;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> create database dbms;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use dbms;
+Database changed
+mysql> create table department(Dname varchar(15)not NULL,Dnumber int not NULL,Mgr_ssn char(9) not NULL,Mgr_start_date date,primary key(Dnumber),unique(Dname));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> alter table department modify mgr_ssn char(9) null;
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> insert into department(dname,dnumber) values('Research',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into department(dname,dnumber) values('Administration',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into department(dname,dnumber) values('Headquarters',1);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from department;
++----------------+---------+---------+----------------+
+| Dname          | Dnumber | mgr_ssn | Mgr_start_date |
++----------------+---------+---------+----------------+
+| Headquarters   |       1 | NULL    | NULL           |
+| Administration |       4 | NULL    | NULL           |
+| Research       |       5 | NULL    | NULL           |
++----------------+---------+---------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> update department set mgr_ssn='333445555', mgr_start_date='1988-05-22' where dnumber=5;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> update department set mgr_ssn='987654321', mgr_start_date='1995-01-01' where dnumber=4;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> update department set mgr_ssn='888665555', mgr_start_date='1981-06-19' where dnumber=1;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from department;
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> update department set mgr_ssn='888665555', mgr_start_date='1981-06-19' where dnumber=1;
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+mysql> update department set mgr_ssn='987654321', mgr_start_date='1995-01-01' where dnumber=4;update department set mgr_ssn='333445555', mgr_start_date='1988-05-22' where dnumber=5;select * from department;
+Query OK, 0 rows affected (0.01 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> update department set mgr_ssn='333445555', mgr_start_date='1988-05-22' where dnumber=5;update department set mgr_ssn='987654321', mgr_start_date='1995-01-01' where dnumber=4;update department set mgr_ssn='888665555', mgr_start_date='1981-06-19' where dnumber=1;
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+Query OK, 0 rows affected (0.01 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+mysql> select * from department;
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> create table employee(Fname varchar(15),not NULL,Mname char,Lname varchar(15)mysql> create table employee(Fname varchar(15),not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Address varchar(30),Sex char,Salary decimal(10,2),Super_ssn char(9),Dno int not NULL,primary key(Ssn),foreign key(Super_ssn)references employee(Ssn),foregin key(Dno)references department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Add' at line 1
+mysql> create table employee(Fname varchar(15)not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Address varchar(30),Sex char,Salary decimal(10,2),Super_ssn char(9),Dno int not NULL,primary key(Ssn),foreign key(Super_ssn)references employee(Ssn),foregin key(Dno)references department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'key(Dno)references department(Dnumber))' at line 1
+mysql> create table employee(Fname varchar(15)not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Address varchar(30),Sex char,Salary decimal(10,2),Super_ssn char(9),Dno int not NULL,primary key(Ssn),foreign key(Super_ssn)references employee(Ssn),foreign key(Dno)references department(Dnumber));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('James','E','Borg','888665555','1937-11-10','450 Stone, Houston,TX','M',55000,null,1);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Franklin','T','Wong','333445555','1955-12-08','638 Voss, Houston,TX','F',40000,'888665555',5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('John','B','Smith','123456789','1965-01-09','731 Fondren, Houston,TX','M',30000,'333445555',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Jennifer','S','Wallace','987654321','1941-06-20','291 Berry, Bellaire,TX','F',43000,'888665555',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Alicia','J','Zelaya','999887777','1968-01-19','3321 Castle, Spring,TX','F',25000,'987654321',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Ramesh','K','Narayan','666884444','1962-09-15','975 Fire Oak, Humble,TX','M',38000,'333445555',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Joyce','A','English','453453453','1972-07-31','5631 Rice, Houston,TX','F',25000,'333445555',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Ahmad','V','Jabbar','987987987','1969-03-29','980 Dallas, Houston,TX','M',25000,'987654321',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> 
+mysql> select * from employee;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
+| James    | E     | Borg    | 888665555 | 1937-11-10 | 450 Stone, Houston,TX   | M    | 55000.00 | NULL      |   1 |
+| Jennifer | S     | Wallace | 987654321 | 1941-06-20 | 291 Berry, Bellaire,TX  | F    | 43000.00 | 888665555 |   4 |
+| Ahmad    | V     | Jabbar  | 987987987 | 1969-03-29 | 980 Dallas, Houston,TX  | M    | 25000.00 | 987654321 |   4 |
+| Alicia   | J     | Zelaya  | 999887777 | 1968-01-19 | 3321 Castle, Spring,TX  | F    | 25000.00 | 987654321 |   4 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+8 rows in set (0.00 sec)
+
+mysql> alter table department add FOREIGN KEY (Mgr_ssn) REFERENCES employee(Ssn);select * from department;
+Query OK, 3 rows affected (0.04 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> select * from employee;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
+| James    | E     | Borg    | 888665555 | 1937-11-10 | 450 Stone, Houston,TX   | M    | 55000.00 | NULL      |   1 |
+| Jennifer | S     | Wallace | 987654321 | 1941-06-20 | 291 Berry, Bellaire,TX  | F    | 43000.00 | 888665555 |   4 |
+| Ahmad    | V     | Jabbar  | 987987987 | 1969-03-29 | 980 Dallas, Houston,TX  | M    | 25000.00 | 987654321 |   4 |
+| Alicia   | J     | Zelaya  | 999887777 | 1968-01-19 | 3321 Castle, Spring,TX  | F    | 25000.00 | 987654321 |   4 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+8 rows in set (0.00 sec)
+
+mysql> create table dept_locations(Dnumber int not NULL,Dlocation varchar(15)not NULL,primary key(Dnumber,Dlocation),foreign key(Dnumber)references department(Dnumber));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into dept_locations values(1,'Houston');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into dept_locations values(4,'Stafford');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dept_locations values(5,'Bellaire');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dept_locations values(5,'Sugarland');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dept_locations values(5,'Houston');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from dept_locations;
++---------+-----------+
+| Dnumber | Dlocation |
++---------+-----------+
+|       1 | Houston   |
+|       4 | Stafford  |
+|       5 | Bellaire  |
+|       5 | Houston   |
+|       5 | Sugarland |
++---------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> create table project(Pname varchar(15)not NULL,Pnumber int not NULL,Plocation varchar(15),Dnum int not NULL,primary key(Pnumber),unique(Pname),foreign key(Dnum)refeernces department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'refeernces department(Dnumber))' at line 1
+mysql> create table project(Pname varchar(15)not NULL,Pnumber int not NULL,Plocation varchar(15),Dnum int not NULL,primary key(Pnumber),unique(Pname),foreign key(Dnum)refernces department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'refernces department(Dnumber))' at line 1
+mysql> create table project(Pname varchar(15)not NULL,Pnumber int not NULL,Plocation varchar(15),Dnum int not NULL,primary key(Pnumber),unique(Pname),foreign key(Dnum)references department(Dnumber));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into project values('ProductX',1,'Bellaire',5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into project values('ProductY',2,'Sugarland',5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into project values('ProductZ',3,'Houston',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into project values('Computarization',10,'Stafford',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into project values('Reorganization',20,'Houston',1);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into project values('Newbenefits',30,'Stafford',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from project;
++-----------------+---------+-----------+------+
+| Pname           | Pnumber | Plocation | Dnum |
++-----------------+---------+-----------+------+
+| ProductX        |       1 | Bellaire  |    5 |
+| ProductY        |       2 | Sugarland |    5 |
+| ProductZ        |       3 | Houston   |    5 |
+| Computarization |      10 | Stafford  |    4 |
+| Reorganization  |      20 | Houston   |    1 |
+| Newbenefits     |      30 | Stafford  |    4 |
++-----------------+---------+-----------+------+
+6 rows in set (0.00 sec)
+
+mysql> create table works_on(Essn char(9)not NULL,Pno int not NULL,Hours decimal(3,1)not NULL,primary key(Essn,Pno),foreign key(Essn)references employee(Ssn),foreign key(Pno)references project(Pnumber));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into works_on values('123456789',1,32.5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into works_on values('123456789',2,7.5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('666884444',3,40.0);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into works_on values('453453453',1,20.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('453453453',2,20.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',2,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',3,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',10,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',20,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('999887777',30,30.0);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into works_on values('999887777',10,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987987987',10,35.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987987987',30,5.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987654321',30,20.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987654321',20,15.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> alter table works_on modify hours decimal (3,1) null;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> insert into works_on values('888665555',20,null);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from works_on;
++-----------+-----+-------+
+| Essn      | Pno | hours |
++-----------+-----+-------+
+| 123456789 |   1 |  32.5 |
+| 123456789 |   2 |   7.5 |
+| 333445555 |   2 |  10.0 |
+| 333445555 |   3 |  10.0 |
+| 333445555 |  10 |  10.0 |
+| 333445555 |  20 |  10.0 |
+| 453453453 |   1 |  20.0 |
+| 453453453 |   2 |  20.0 |
+| 666884444 |   3 |  40.0 |
+| 888665555 |  20 |  NULL |
+| 987654321 |  20 |  15.0 |
+| 987654321 |  30 |  20.0 |
+| 987987987 |  10 |  35.0 |
+| 987987987 |  30 |   5.0 |
+| 999887777 |  10 |  10.0 |
+| 999887777 |  30 |  30.0 |
++-----------+-----+-------+
+16 rows in set (0.00 sec)
+
+mysql> desc employee;
++-----------+---------------+------+-----+---------+-------+
+| Field     | Type          | Null | Key | Default | Extra |
++-----------+---------------+------+-----+---------+-------+
+| Fname     | varchar(15)   | NO   |     | NULL    |       |
+| Mname     | char(1)       | YES  |     | NULL    |       |
+| Lname     | varchar(15)   | NO   |     | NULL    |       |
+| Ssn       | char(9)       | NO   | PRI | NULL    |       |
+| Bdate     | date          | YES  |     | NULL    |       |
+| Address   | varchar(30)   | YES  |     | NULL    |       |
+| Sex       | char(1)       | YES  |     | NULL    |       |
+| Salary    | decimal(10,2) | YES  |     | NULL    |       |
+| Super_ssn | char(9)       | YES  | MUL | NULL    |       |
+| Dno       | int           | NO   | MUL | NULL    |       |
++-----------+---------------+------+-----+---------+-------+
+10 rows in set (0.00 sec)
+
+mysql> create table dependent(Essn char(9)not NULL,Dependent_name varchar(15)not NULL,Sex char,Bdate date,Relationship varchar(8),primary key(Essn,Dependent_name),foreign key(Essn)references employee(Ssn));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into dependent values('333445555','Allice','F','1986-04-05','Daughter');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into dependent values('333445555','Theodore','M','1983-10-25','Son');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('333445555','Joy','F','1958-05-03','Spouse');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('987654321','Abner','M','1942-02-28','Spouse');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('123456789','Michael','M','1988-01-04','Son');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('123456789','Allice','F','1988-12-30','Daughter');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('123456789','Elizabeth','F','1967-05-05','Spouse');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from dependent;
++-----------+----------------+------+------------+--------------+
+| Essn      | Dependent_name | Sex  | Bdate      | Relationship |
++-----------+----------------+------+------------+--------------+
+| 123456789 | Allice         | F    | 1988-12-30 | Daughter     |
+| 123456789 | Elizabeth      | F    | 1967-05-05 | Spouse       |
+| 123456789 | Michael        | M    | 1988-01-04 | Son          |
+| 333445555 | Allice         | F    | 1986-04-05 | Daughter     |
+| 333445555 | Joy            | F    | 1958-05-03 | Spouse       |
+| 333445555 | Theodore       | M    | 1983-10-25 | Son          |
+| 987654321 | Abner          | M    | 1942-02-28 | Spouse       |
++-----------+----------------+------+------------+--------------+
+7 rows in set (0.00 sec)
+
+mysql> select * from department;
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> select * from employee;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
+| James    | E     | Borg    | 888665555 | 1937-11-10 | 450 Stone, Houston,TX   | M    | 55000.00 | NULL      |   1 |
+| Jennifer | S     | Wallace | 987654321 | 1941-06-20 | 291 Berry, Bellaire,TX  | F    | 43000.00 | 888665555 |   4 |
+| Ahmad    | V     | Jabbar  | 987987987 | 1969-03-29 | 980 Dallas, Houston,TX  | M    | 25000.00 | 987654321 |   4 |
+| Alicia   | J     | Zelaya  | 999887777 | 1968-01-19 | 3321 Castle, Spring,TX  | F    | 25000.00 | 987654321 |   4 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+8 rows in set (0.00 sec)
+
+mysql> select * from dept_location;
+ERROR 1146 (42S02): Table 'dbms.dept_location' doesn't exist
+mysql> select * from dept_locations;
++---------+-----------+
+| Dnumber | Dlocation |
++---------+-----------+
+|       1 | Houston   |
+|       4 | Stafford  |
+|       5 | Bellaire  |
+|       5 | Houston   |
+|       5 | Sugarland |
++---------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> select * from projects;
+ERROR 1146 (42S02): Table 'dbms.projects' doesn't exist
+mysql> select * from project;
++-----------------+---------+-----------+------+
+| Pname           | Pnumber | Plocation | Dnum |
++-----------------+---------+-----------+------+
+| ProductX        |       1 | Bellaire  |    5 |
+| ProductY        |       2 | Sugarland |    5 |
+| ProductZ        |       3 | Houston   |    5 |
+| Computarization |      10 | Stafford  |    4 |
+| Reorganization  |      20 | Houston   |    1 |
+| Newbenefits     |      30 | Stafford  |    4 |
++-----------------+---------+-----------+------+
+6 rows in set (0.00 sec)
+
+mysql> select * from works_on;
++-----------+-----+-------+
+| Essn      | Pno | hours |
++-----------+-----+-------+
+| 123456789 |   1 |  32.5 |
+| 123456789 |   2 |   7.5 |
+| 333445555 |   2 |  10.0 |
+| 333445555 |   3 |  10.0 |
+| 333445555 |  10 |  10.0 |
+| 333445555 |  20 |  10.0 |
+| 453453453 |   1 |  20.0 |
+| 453453453 |   2 |  20.0 |
+| 666884444 |   3 |  40.0 |
+| 888665555 |  20 |  NULL |
+| 987654321 |  20 |  15.0 |
+| 987654321 |  30 |  20.0 |
+| 987987987 |  10 |  35.0 |
+| 987987987 |  30 |   5.0 |
+| 999887777 |  10 |  10.0 |
+| 999887777 |  30 |  30.0 |
++-----------+-----+-------+
+
+
+Copyright (c) 2000, 2023, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use database;
+ERROR 1049 (42000): Unknown database 'database'
+mysql> use sailors;
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Database changed
+mysql> select sname from sailors  s where EXISTS (select * from reserves r where r.bid=103 and r.sid=s.sid);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Lubber  |
+| Horatio |
++---------+
+3 rows in set (0.01 sec)
+
+mysql> select sname from sailors where sid in(select sid from reserves where bid =103);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Lubber  |
+| Horatio |
++---------+
+3 rows in set (0.00 sec)
+
+mysql> select sname from sailors  s where EXISTS (select sid from reserves r where r.bid=103 and r.sid=s.sid);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Lubber  |
+| Horatio |
++---------+
+3 rows in set (0.00 sec)
+
+mysql> select sname from sailors s where exists(select sid from reserves r group by r.sid=s.sid having count(*)>=2);
+ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'sailors.r.sid' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+mysql> select sname from sailors s where exists(select * from reserves r group by sid having count(*)>=2);
+ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'sailors.r.bid' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+mysql> select count(*) from boats where(select sid from reserves group by sid having count(*)=2);
++----------+
+| count(*) |
++----------+
+|        4 |
++----------+
+1 row in set (0.01 sec)
+
+mysql> select sname,count(*) from boats where(select sid from reserves group by sid having count(*)=2);
+ERROR 1054 (42S22): Unknown column 'sname' in 'field list'
+mysql> select sname from sailors where exists(select sid from reserves where sid having count(*)=2);
+ERROR 1140 (42000): In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'sailors.reserves.sid'; this is incompatible with sql_mode=only_full_group_by
+mysql> select sname from sailors where exists(select sid from reserves group by sid having count(*)=2);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> select sname from sailors where exists(select sid from reserves group by sid having count(*)>2);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> select sname from sailors where exists(select sid from reserves r group by sid having count(*)>2);
++---------+
+| sname   |
++---------+
+| Dustin  |
+| Brutus  |
+| Lubber  |
+| Andy    |
+| Rusty   |
+| Horatio |
+| Zorba   |
+| Horatio |
+| Art     |
+| Bob     |
++---------+
+10 rows in set (0.00 sec)
+
+mysql> commit;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> create database dbms;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> use dbms;
+Database changed
+mysql> create table department(Dname varchar(15)not NULL,Dnumber int not NULL,Mgr_ssn char(9) not NULL,Mgr_start_date date,primary key(Dnumber),unique(Dname));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> alter table department modify mgr_ssn char(9) null;
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> insert into department(dname,dnumber) values('Research',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into department(dname,dnumber) values('Administration',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into department(dname,dnumber) values('Headquarters',1);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from department;
++----------------+---------+---------+----------------+
+| Dname          | Dnumber | mgr_ssn | Mgr_start_date |
++----------------+---------+---------+----------------+
+| Headquarters   |       1 | NULL    | NULL           |
+| Administration |       4 | NULL    | NULL           |
+| Research       |       5 | NULL    | NULL           |
++----------------+---------+---------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> update department set mgr_ssn='333445555', mgr_start_date='1988-05-22' where dnumber=5;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> update department set mgr_ssn='987654321', mgr_start_date='1995-01-01' where dnumber=4;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> update department set mgr_ssn='888665555', mgr_start_date='1981-06-19' where dnumber=1;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from department;
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> update department set mgr_ssn='888665555', mgr_start_date='1981-06-19' where dnumber=1;
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+mysql> update department set mgr_ssn='987654321', mgr_start_date='1995-01-01' where dnumber=4;update department set mgr_ssn='333445555', mgr_start_date='1988-05-22' where dnumber=5;select * from department;
+Query OK, 0 rows affected (0.01 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> update department set mgr_ssn='333445555', mgr_start_date='1988-05-22' where dnumber=5;update department set mgr_ssn='987654321', mgr_start_date='1995-01-01' where dnumber=4;update department set mgr_ssn='888665555', mgr_start_date='1981-06-19' where dnumber=1;
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+Query OK, 0 rows affected (0.01 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+mysql> select * from department;
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> create table employee(Fname varchar(15),not NULL,Mname char,Lname varchar(15)mysql> create table employee(Fname varchar(15),not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Address varchar(30),Sex char,Salary decimal(10,2),Super_ssn char(9),Dno int not NULL,primary key(Ssn),foreign key(Super_ssn)references employee(Ssn),foregin key(Dno)references department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Add' at line 1
+mysql> create table employee(Fname varchar(15)not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Address varchar(30),Sex char,Salary decimal(10,2),Super_ssn char(9),Dno int not NULL,primary key(Ssn),foreign key(Super_ssn)references employee(Ssn),foregin key(Dno)references department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'key(Dno)references department(Dnumber))' at line 1
+mysql> create table employee(Fname varchar(15)not NULL,Mname char,Lname varchar(15)not NULL,Ssn char(9)not NULL,Bdate date,Address varchar(30),Sex char,Salary decimal(10,2),Super_ssn char(9),Dno int not NULL,primary key(Ssn),foreign key(Super_ssn)references employee(Ssn),foreign key(Dno)references department(Dnumber));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('James','E','Borg','888665555','1937-11-10','450 Stone, Houston,TX','M',55000,null,1);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Franklin','T','Wong','333445555','1955-12-08','638 Voss, Houston,TX','F',40000,'888665555',5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('John','B','Smith','123456789','1965-01-09','731 Fondren, Houston,TX','M',30000,'333445555',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Jennifer','S','Wallace','987654321','1941-06-20','291 Berry, Bellaire,TX','F',43000,'888665555',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Alicia','J','Zelaya','999887777','1968-01-19','3321 Castle, Spring,TX','F',25000,'987654321',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Ramesh','K','Narayan','666884444','1962-09-15','975 Fire Oak, Humble,TX','M',38000,'333445555',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Joyce','A','English','453453453','1972-07-31','5631 Rice, Houston,TX','F',25000,'333445555',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into employee(fname,mname,lname,ssn,bdate,address,sex,salary,super_ssn,dno) values('Ahmad','V','Jabbar','987987987','1969-03-29','980 Dallas, Houston,TX','M',25000,'987654321',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> 
+mysql> select * from employee;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
+| James    | E     | Borg    | 888665555 | 1937-11-10 | 450 Stone, Houston,TX   | M    | 55000.00 | NULL      |   1 |
+| Jennifer | S     | Wallace | 987654321 | 1941-06-20 | 291 Berry, Bellaire,TX  | F    | 43000.00 | 888665555 |   4 |
+| Ahmad    | V     | Jabbar  | 987987987 | 1969-03-29 | 980 Dallas, Houston,TX  | M    | 25000.00 | 987654321 |   4 |
+| Alicia   | J     | Zelaya  | 999887777 | 1968-01-19 | 3321 Castle, Spring,TX  | F    | 25000.00 | 987654321 |   4 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+8 rows in set (0.00 sec)
+
+mysql> alter table department add FOREIGN KEY (Mgr_ssn) REFERENCES employee(Ssn);select * from department;
+Query OK, 3 rows affected (0.04 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> select * from employee;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
+| James    | E     | Borg    | 888665555 | 1937-11-10 | 450 Stone, Houston,TX   | M    | 55000.00 | NULL      |   1 |
+| Jennifer | S     | Wallace | 987654321 | 1941-06-20 | 291 Berry, Bellaire,TX  | F    | 43000.00 | 888665555 |   4 |
+| Ahmad    | V     | Jabbar  | 987987987 | 1969-03-29 | 980 Dallas, Houston,TX  | M    | 25000.00 | 987654321 |   4 |
+| Alicia   | J     | Zelaya  | 999887777 | 1968-01-19 | 3321 Castle, Spring,TX  | F    | 25000.00 | 987654321 |   4 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+8 rows in set (0.00 sec)
+
+mysql> create table dept_locations(Dnumber int not NULL,Dlocation varchar(15)not NULL,primary key(Dnumber,Dlocation),foreign key(Dnumber)references department(Dnumber));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into dept_locations values(1,'Houston');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into dept_locations values(4,'Stafford');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dept_locations values(5,'Bellaire');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dept_locations values(5,'Sugarland');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dept_locations values(5,'Houston');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from dept_locations;
++---------+-----------+
+| Dnumber | Dlocation |
++---------+-----------+
+|       1 | Houston   |
+|       4 | Stafford  |
+|       5 | Bellaire  |
+|       5 | Houston   |
+|       5 | Sugarland |
++---------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> create table project(Pname varchar(15)not NULL,Pnumber int not NULL,Plocation varchar(15),Dnum int not NULL,primary key(Pnumber),unique(Pname),foreign key(Dnum)refeernces department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'refeernces department(Dnumber))' at line 1
+mysql> create table project(Pname varchar(15)not NULL,Pnumber int not NULL,Plocation varchar(15),Dnum int not NULL,primary key(Pnumber),unique(Pname),foreign key(Dnum)refernces department(Dnumber));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'refernces department(Dnumber))' at line 1
+mysql> create table project(Pname varchar(15)not NULL,Pnumber int not NULL,Plocation varchar(15),Dnum int not NULL,primary key(Pnumber),unique(Pname),foreign key(Dnum)references department(Dnumber));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into project values('ProductX',1,'Bellaire',5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into project values('ProductY',2,'Sugarland',5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into project values('ProductZ',3,'Houston',5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into project values('Computarization',10,'Stafford',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into project values('Reorganization',20,'Houston',1);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into project values('Newbenefits',30,'Stafford',4);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from project;
++-----------------+---------+-----------+------+
+| Pname           | Pnumber | Plocation | Dnum |
++-----------------+---------+-----------+------+
+| ProductX        |       1 | Bellaire  |    5 |
+| ProductY        |       2 | Sugarland |    5 |
+| ProductZ        |       3 | Houston   |    5 |
+| Computarization |      10 | Stafford  |    4 |
+| Reorganization  |      20 | Houston   |    1 |
+| Newbenefits     |      30 | Stafford  |    4 |
++-----------------+---------+-----------+------+
+6 rows in set (0.00 sec)
+
+mysql> create table works_on(Essn char(9)not NULL,Pno int not NULL,Hours decimal(3,1)not NULL,primary key(Essn,Pno),foreign key(Essn)references employee(Ssn),foreign key(Pno)references project(Pnumber));
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> insert into works_on values('123456789',1,32.5);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into works_on values('123456789',2,7.5);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('666884444',3,40.0);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into works_on values('453453453',1,20.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('453453453',2,20.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',2,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',3,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',10,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('333445555',20,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('999887777',30,30.0);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into works_on values('999887777',10,10.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987987987',10,35.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987987987',30,5.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987654321',30,20.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into works_on values('987654321',20,15.0);
+Query OK, 1 row affected (0.00 sec)
+
+mysql> alter table works_on modify hours decimal (3,1) null;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> insert into works_on values('888665555',20,null);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from works_on;
++-----------+-----+-------+
+| Essn      | Pno | hours |
++-----------+-----+-------+
+| 123456789 |   1 |  32.5 |
+| 123456789 |   2 |   7.5 |
+| 333445555 |   2 |  10.0 |
+| 333445555 |   3 |  10.0 |
+| 333445555 |  10 |  10.0 |
+| 333445555 |  20 |  10.0 |
+| 453453453 |   1 |  20.0 |
+| 453453453 |   2 |  20.0 |
+| 666884444 |   3 |  40.0 |
+| 888665555 |  20 |  NULL |
+| 987654321 |  20 |  15.0 |
+| 987654321 |  30 |  20.0 |
+| 987987987 |  10 |  35.0 |
+| 987987987 |  30 |   5.0 |
+| 999887777 |  10 |  10.0 |
+| 999887777 |  30 |  30.0 |
++-----------+-----+-------+
+16 rows in set (0.00 sec)
+
+mysql> desc employee;
++-----------+---------------+------+-----+---------+-------+
+| Field     | Type          | Null | Key | Default | Extra |
++-----------+---------------+------+-----+---------+-------+
+| Fname     | varchar(15)   | NO   |     | NULL    |       |
+| Mname     | char(1)       | YES  |     | NULL    |       |
+| Lname     | varchar(15)   | NO   |     | NULL    |       |
+| Ssn       | char(9)       | NO   | PRI | NULL    |       |
+| Bdate     | date          | YES  |     | NULL    |       |
+| Address   | varchar(30)   | YES  |     | NULL    |       |
+| Sex       | char(1)       | YES  |     | NULL    |       |
+| Salary    | decimal(10,2) | YES  |     | NULL    |       |
+| Super_ssn | char(9)       | YES  | MUL | NULL    |       |
+| Dno       | int           | NO   | MUL | NULL    |       |
++-----------+---------------+------+-----+---------+-------+
+10 rows in set (0.00 sec)
+
+mysql> create table dependent(Essn char(9)not NULL,Dependent_name varchar(15)not NULL,Sex char,Bdate date,Relationship varchar(8),primary key(Essn,Dependent_name),foreign key(Essn)references employee(Ssn));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into dependent values('333445555','Allice','F','1986-04-05','Daughter');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into dependent values('333445555','Theodore','M','1983-10-25','Son');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('333445555','Joy','F','1958-05-03','Spouse');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('987654321','Abner','M','1942-02-28','Spouse');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('123456789','Michael','M','1988-01-04','Son');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('123456789','Allice','F','1988-12-30','Daughter');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> insert into dependent values('123456789','Elizabeth','F','1967-05-05','Spouse');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from dependent;
++-----------+----------------+------+------------+--------------+
+| Essn      | Dependent_name | Sex  | Bdate      | Relationship |
++-----------+----------------+------+------------+--------------+
+| 123456789 | Allice         | F    | 1988-12-30 | Daughter     |
+| 123456789 | Elizabeth      | F    | 1967-05-05 | Spouse       |
+| 123456789 | Michael        | M    | 1988-01-04 | Son          |
+| 333445555 | Allice         | F    | 1986-04-05 | Daughter     |
+| 333445555 | Joy            | F    | 1958-05-03 | Spouse       |
+| 333445555 | Theodore       | M    | 1983-10-25 | Son          |
+| 987654321 | Abner          | M    | 1942-02-28 | Spouse       |
++-----------+----------------+------+------------+--------------+
+7 rows in set (0.00 sec)
+
+mysql> select * from department;
++----------------+---------+-----------+----------------+
+| Dname          | Dnumber | mgr_ssn   | Mgr_start_date |
++----------------+---------+-----------+----------------+
+| Headquarters   |       1 | 888665555 | 1981-06-19     |
+| Administration |       4 | 987654321 | 1995-01-01     |
+| Research       |       5 | 333445555 | 1988-05-22     |
++----------------+---------+-----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> select * from employee;
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| Fname    | Mname | Lname   | Ssn       | Bdate      | Address                 | Sex  | Salary   | Super_ssn | Dno |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+| John     | B     | Smith   | 123456789 | 1965-01-09 | 731 Fondren, Houston,TX | M    | 30000.00 | 333445555 |   5 |
+| Franklin | T     | Wong    | 333445555 | 1955-12-08 | 638 Voss, Houston,TX    | F    | 40000.00 | 888665555 |   5 |
+| Joyce    | A     | English | 453453453 | 1972-07-31 | 5631 Rice, Houston,TX   | F    | 25000.00 | 333445555 |   5 |
+| Ramesh   | K     | Narayan | 666884444 | 1962-09-15 | 975 Fire Oak, Humble,TX | M    | 38000.00 | 333445555 |   5 |
+| James    | E     | Borg    | 888665555 | 1937-11-10 | 450 Stone, Houston,TX   | M    | 55000.00 | NULL      |   1 |
+| Jennifer | S     | Wallace | 987654321 | 1941-06-20 | 291 Berry, Bellaire,TX  | F    | 43000.00 | 888665555 |   4 |
+| Ahmad    | V     | Jabbar  | 987987987 | 1969-03-29 | 980 Dallas, Houston,TX  | M    | 25000.00 | 987654321 |   4 |
+| Alicia   | J     | Zelaya  | 999887777 | 1968-01-19 | 3321 Castle, Spring,TX  | F    | 25000.00 | 987654321 |   4 |
++----------+-------+---------+-----------+------------+-------------------------+------+----------+-----------+-----+
+8 rows in set (0.00 sec)
+
+mysql> select * from dept_location;
+ERROR 1146 (42S02): Table 'dbms.dept_location' doesn't exist
+mysql> select * from dept_locations;
++---------+-----------+
+| Dnumber | Dlocation |
++---------+-----------+
+|       1 | Houston   |
+|       4 | Stafford  |
+|       5 | Bellaire  |
+|       5 | Houston   |
+|       5 | Sugarland |
++---------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> select * from projects;
+ERROR 1146 (42S02): Table 'dbms.projects' doesn't exist
+mysql> select * from project;
++-----------------+---------+-----------+------+
+| Pname           | Pnumber | Plocation | Dnum |
++-----------------+---------+-----------+------+
+| ProductX        |       1 | Bellaire  |    5 |
+| ProductY        |       2 | Sugarland |    5 |
+| ProductZ        |       3 | Houston   |    5 |
+| Computarization |      10 | Stafford  |    4 |
+| Reorganization  |      20 | Houston   |    1 |
+| Newbenefits     |      30 | Stafford  |    4 |
++-----------------+---------+-----------+------+
+6 rows in set (0.00 sec)
+
+mysql> select * from works_on;
++-----------+-----+-------+
+| Essn      | Pno | hours |
++-----------+-----+-------+
+| 123456789 |   1 |  32.5 |
+| 123456789 |   2 |   7.5 |
+| 333445555 |   2 |  10.0 |
+| 333445555 |   3 |  10.0 |
+| 333445555 |  10 |  10.0 |
+| 333445555 |  20 |  10.0 |
+| 453453453 |   1 |  20.0 |
+| 453453453 |   2 |  20.0 |
+| 666884444 |   3 |  40.0 |
+| 888665555 |  20 |  NULL |
+| 987654321 |  20 |  15.0 |
+| 987654321 |  30 |  20.0 |
+| 987987987 |  10 |  35.0 |
+| 987987987 |  30 |   5.0 |
+| 999887777 |  10 |  10.0 |
+| 999887777 |  30 |  30.0 |
++-----------+-----+-------+
+16 rows in set (0.00 sec)
+
+mysql> select * from depedent;
+ERROR 1146 (42S02): Table 'dbms.depedent' doesn't exist
+mysql> select * from dependent;
++-----------+----------------+------+------------+--------------+
+| Essn      | Dependent_name | Sex  | Bdate      | Relationship |
++-----------+----------------+------+------------+--------------+
+| 123456789 | Allice         | F    | 1988-12-30 | Daughter     |
+| 123456789 | Elizabeth      | F    | 1967-05-05 | Spouse       |
+| 123456789 | Michael        | M    | 1988-01-04 | Son          |
+| 333445555 | Allice         | F    | 1986-04-05 | Daughter     |
+| 333445555 | Joy            | F    | 1958-05-03 | Spouse       |
+| 333445555 | Theodore       | M    | 1983-10-25 | Son          |
+| 987654321 | Abner          | M    | 1942-02-28 | Spouse       |
++-----------+----------------+------+------------+--------------+
+7 rows in set (0.01 sec)
+
+mysql> insert into dependent values('333445555','Allice','F','1986-04-05','Daughter');
+ERROR 1062 (23000): Duplicate entry '333445555-Allice' for key 'dependent.PRIMARY'
+mysql> insert into dependent values('333445555','Theodore','M','1983-10-25','Son');
+ERROR 1062 (23000): Duplicate entry '333445555-Theodore' for key 'dependent.PRIMARY'
+mysql> insert into dependent values('333445555','Joy','F','1958-05-03','Spouse');
+ERROR 1062 (23000): Duplicate entry '333445555-Joy' for key 'dependent.PRIMARY'
+mysql> insert into dependent values('987654321','Abner','M','1942-02-28','Spouse');
+ERROR 1062 (23000): Duplicate entry '987654321-Abner' for key 'dependent.PRIMARY'
+mysql> insert into dependent values('123456789','Michael','M','1988-01-04','Son');
+ERROR 1062 (23000): Duplicate entry '123456789-Michael' for key 'dependent.PRIMARY'
+mysql> insert into dependent values('123456789','Allice','F','1988-12-30','Daughter');
+ERROR 1062 (23000): Duplicate entry '123456789-Allice' for key 'dependent.PRIMARY'
+mysql> insert into dependent values('123456789','Elizabeth','F','1967-05-05','Spouse');
+ERROR 1062 (23000): Duplicate entry '123456789-Elizabeth' for key 'dependent.PRIMARY'
+mysql> select * from dependent;
++-----------+----------------+------+------------+--------------+
+| Essn      | Dependent_name | Sex  | Bdate      | Relationship |
++-----------+----------------+------+------------+--------------+
+| 123456789 | Allice         | F    | 1988-12-30 | Daughter     |
+| 123456789 | Elizabeth      | F    | 1967-05-05 | Spouse       |
+| 123456789 | Michael        | M    | 1988-01-04 | Son          |
+| 333445555 | Allice         | F    | 1986-04-05 | Daughter     |
+| 333445555 | Joy            | F    | 1958-05-03 | Spouse       |
+| 333445555 | Theodore       | M    | 1983-10-25 | Son          |
+| 987654321 | Abner          | M    | 1942-02-28 | Spouse       |
++-----------+----------------+------+------------+--------------+
+7 rows in set (0.00 sec)
+
+mysql> commit;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> select Bdate from dependent ;
++------------+
+| Bdate      |
++------------+
+| 1988-12-30 |
+| 1967-05-05 |
+| 1988-01-04 |
+| 1986-04-05 |
+| 1958-05-03 |
+| 1983-10-25 |
+| 1942-02-28 |
++------------+
+7 rows in set (0.00 sec)
+
+mysql> select Address from employee;
++-------------------------+
+| Address                 |
++-------------------------+
+| 731 Fondren, Houston,TX |
+| 638 Voss, Houston,TX    |
+| 5631 Rice, Houston,TX   |
+| 975 Fire Oak, Humble,TX |
+| 450 Stone, Houston,TX   |
+| 291 Berry, Bellaire,TX  |
+| 980 Dallas, Houston,TX  |
+| 3321 Castle, Spring,TX  |
++-------------------------+
+8 rows in set (0.00 sec)
+
+mysql> select Bdate from dependent and (select Address from employee where Fname='John',Mname='B',Lname='Smith');
+
+mysql> select Address from employee where Fname='John' union (select Address from employee where Mname='B')union (select Address from employee where Lname='Sm
+ith');
++-------------------------+
+| Address                 |
++-------------------------+
+| 731 Fondren, Houston,TX |
++-------------------------+
+1 row in set (0.00 sec)
+
+mysql> select Bdate,Address from employee where Fname='John' union (select Bdate,Address from employee where Mname='B')union (select Bdate,Address from employee where Lname='Smith');
++------------+-------------------------+
+| Bdate      | Address                 |
++------------+-------------------------+
+| 1965-01-09 | 731 Fondren, Houston,TX |
++------------+-------------------------+
+1 row in set (0.00 sec)
+
+mysql> select Fname,Mname,Lname,Address from employee e where exists(select * from department d where d.Dname='Research' and d.mgr_ssn=e.Ssn);
++----------+-------+-------+----------------------+
+| Fname    | Mname | Lname | Address              |
++----------+-------+-------+----------------------+
+| Franklin | T     | Wong  | 638 Voss, Houston,TX |
++----------+-------+-------+----------------------+
+1 row in set (0.01 sec)
+
+mysql> select Fname,Mname,Lname,Address from employee e where exists(select * from department d where d.mgr_ssn=e.Ssn and d.Dname='Research');
++----------+-------+-------+----------------------+
+| Fname    | Mname | Lname | Address              |
++----------+-------+-------+----------------------+
+| Franklin | T     | Wong  | 638 Voss, Houston,TX |
++----------+-------+-------+----------------------+
+1 row in set (0.00 sec)
+
+mysql> select Lname,Address,Bdate from employee e where exists(select Pnumber,Dnum from project p where Plocation='Stafford' and p.Dnum=e.Dno);
++---------+------------------------+------------+
+| Lname   | Address                | Bdate      |
++---------+------------------------+------------+
+| Wallace | 291 Berry, Bellaire,TX | 1941-06-20 |
+| Jabbar  | 980 Dallas, Houston,TX | 1969-03-29 |
+| Zelaya  | 3321 Castle, Spring,TX | 1968-01-19 |
++---------+------------------------+------------+
+
+
+
+
+

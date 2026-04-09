@@ -1,0 +1,306 @@
+mysql> use college;
+
+Database changed
+mysql> select * from instructor;
++-------+----------+------------------+--------+
+| ID    | name     | Dept_name        | salary |
++-------+----------+------------------+--------+
+| 22222 | Einstein | physics          |  95000 |
+| 33333 | Korth    | Computer Science |  75000 |
+| 45454 | Mozart   | Maths            |  60000 |
+| 55555 | Navathe  | Computer Science | 100000 |
++-------+----------+------------------+--------+
+4 rows in set (0.01 sec)
+
+mysql> select * from course;
++-----------+-----------+------------------+---------+
+| course_id | title     | dept_name        | credits |
++-----------+-----------+------------------+---------+
+| CS-2201   | DBMS      | Computer Science |       4 |
+| CS-3201   | OS        | Computer Science |       4 |
+| MA-201    | PS        | Maths            |       3 |
+| Ph-101    | physics-1 | physics          |       3 |
++-----------+-----------+------------------+---------+
+4 rows in set (0.01 sec)
+
+mysql> select name from instructor where salary>Dept_name='Computer Science';
+Empty set, 5 warnings (0.00 sec)
+
+mysql> select name from instructor where salary<Dept_name='Computer Science';
++----------+
+| name     |
++----------+
+| Einstein |
+| Korth    |
+| Mozart   |
+| Navathe  |
++----------+
+4 rows in set, 5 warnings (0.00 sec)
+
+mysql> select name from instructor where salary<=Dept_name='Computer Science';
++----------+
+| name     |
++----------+
+| Einstein |
+| Korth    |
+| Mozart   |
+| Navathe  |
++----------+
+4 rows in set, 5 warnings (0.00 sec)
+
+mysql> select name from instructor where salary>Dept_name='maths';
+Empty set, 5 warnings (0.00 sec)
+
+mysql> select name from instructor where salary<Dept_name='maths';
++----------+
+| name     |
++----------+
+| Einstein |
+| Korth    |
+| Mozart   |
+| Navathe  |
++----------+
+4 rows in set, 5 warnings (0.00 sec)
+
+mysql> select name from instructor where salary>Dept_name='Computer Science';
+Empty set, 5 warnings (0.00 sec)
+
+mysql> select * from student;
++------+---------+------------------+----------+
+| ID   | name    | dept_name        | tot_cred |
++------+---------+------------------+----------+
+| 1000 | Kshitiz | Computer Science |       80 |
+| 1001 | Mike    | Computer science |       70 |
+| 2000 | Virtuos | Maths            |       60 |
++------+---------+------------------+----------+
+3 rows in set (0.01 sec)
+
+mysql> select title from course where dept_name in(select dept_name from instructor where name in(select name from student where name='Kshitiz'));
+Empty set (0.00 sec)
+
+mysql> select title from course where dept_name any(select dept_name from instructor where
+name any(select name from student where name='Kshitiz'));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'any(select dept_name from instructor where name any(select name from student whe' at line 1
+mysql> select salary+(0.03*salary) from instructor i where salary<(select avg(salary) from
+instructor where department=i.dept_name);
+ERROR 1054 (42S22): Unknown column 'department' in 'where clause'
+mysql> select salary+(0.03*salary) from instructor i where salary<(select avg(salary) from
+instructor where dept_name=i.dept_name);
++----------------------+
+| salary+(0.03*salary) |
++----------------------+
+|             77250.00 |
++----------------------+
+1 row in set (0.00 sec)
+
+mysql> select title,name from course c,instructor i where name in(select name from student
+s where s.dept_name=c.dept_name and s.dept_name=i.dept_name);
+Empty set (0.00 sec)
+
+mysql> select title,name from course c,instructor i where name in(select name from student
+s where s.dept_name=c.dept_name or s.dept_name=i.dept_name and name='Kshitiz');
+Empty set (0.00 sec)
+
+mysql> select title,name from course c,instructor i where name in(select name from student
+s where name='Kshitiz');
+Empty set (0.00 sec)
+
+mysql> select title,name from course c,instructor i where c.dept_name=i.dept_name and i.dept_name in(select dept_name from student  where name='Kshitiz');
++-------+---------+
+| title | name    |
++-------+---------+
+| DBMS  | Korth   |
+| OS    | Korth   |
+| DBMS  | Navathe |
+| OS    | Navathe |
++-------+---------+
+4 rows in set (0.00 sec)
+
+mysql> select title,dept_name from course  where course_id in(select course_id from section where building='AB-2',room_number=112);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ',room_number=112)' at line 1
+mysql> select title,dept_name from course  where course_id in(select course_id from section where building='AB-2' and room_number=112);
++-------+------------------+
+| title | dept_name        |
++-------+------------------+
+| DBMS  | Computer Science |
+| PS    | Maths            |
++-------+------------------+
+2 rows in set (0.01 sec)
+
+mysql> use sailors;
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Database changed
+mysql> select sid from sailors where sid in(select sid from reserves where bid in(select bi
+d from boats));
++-----+
+| sid |
++-----+
+|  22 |
+|  31 |
+|  64 |
+|  74 |
++-----+
+4 rows in set (0.01 sec)
+
+mysql> select sid from sailors where sid in(select count(*) from reserves where bid in(sele
+ct bid from boats);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+mysql> select sid from reserves where group by having count(*)=(select count(*) from boats);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'group by having count(*)=(select count(*) from boats)' at line 1
+mysql> select sid from reserves group by having count(*)=(select count(*) from boats);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'having count(*)=(select count(*) from boats)' at line 1
+mysql> select sid from reserves group by sid having count(*)=(select count(*) from boats);
++------+
+| sid  |
++------+
+|   22 |
++------+
+1 row in set (0.01 sec)
+
+mysql> select sid from reserves group by sid having count(*)=(select count(*) from boats where color='red');
++------+
+| sid  |
++------+
+|   64 |
++------+
+1 row in set (0.00 sec)
+
+mysql> select sname from sailors s where not exists(select bid from boats)
+    -> 
+    -> ;
+Empty set (0.00 sec)
+
+mysql> select sname from sailors s where not exists((select bid from boats)except(select bid from reserves where sid=s.sid));
++--------+
+| sname  |
++--------+
+| Dustin |
++--------+
+1 row in set (0.00 sec)
+
+mysql> select sname from sailors s where not exists((select bid from boats where color='red')except(select bid from reserves where sid=s.sid));
++--------+
+| sname  |
++--------+
+| Dustin |
+| Lubber |
++--------+
+2 rows in set (0.01 sec)
+
+mysql> 
+mysql> select * from student s where not exists((select grade from course)except(select grade from takes ));
+ERROR 1146 (42S02): Table 'sailors.student' doesn't exist
+mysql> use college;
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Database changed
+mysql> select * from student s where not exists((select grade from course)except(select grade from takes ));
+ERROR 1054 (42S22): Unknown column 'grade' in 'field list'
+mysql> select * from student s where not exists((select grade from takes)except(select grad
+e from takes ));
++------+---------+------------------+----------+
+| ID   | name    | dept_name        | tot_cred |
++------+---------+------------------+----------+
+| 1000 | Kshitiz | Computer Science |       80 |
+| 1001 | Mike    | Computer science |       70 |
+| 2000 | Virtuos | Maths            |       60 |
++------+---------+------------------+----------+
+3 rows in set (0.01 sec)
+
+mysql> select * from student s where not exists((select grade from takes)except(select grade from takes where grade='A'));
+Empty set (0.00 sec)
+
+mysql> select * from student s where not exists((select grade from takes where grade='A')ex
+cept(select * from course where dept_name=s.dept_name));
+Empty set (0.00 sec)
+
+mysql> select * from student s where not exists((select grade from takes where grade='A')except(select grade from takes where ID=s.ID));
++------+---------+------------------+----------+
+| ID   | name    | dept_name        | tot_cred |
++------+---------+------------------+----------+
+| 1000 | Kshitiz | Computer Science |       80 |
+| 1001 | Mike    | Computer science |       70 |
++------+---------+------------------+----------+
+2 rows in set (0.00 sec)
+
+mysql> select * from student s where not exists((select grade from takes where grade='A')except(select grade from takes where ID=s.ID and grade='A'));
++------+---------+------------------+----------+
+| ID   | name    | dept_name        | tot_cred |
++------+---------+------------------+----------+
+| 1000 | Kshitiz | Computer Science |       80 |
+| 1001 | Mike    | Computer science |       70 |
++------+---------+------------------+----------+
+2 rows in set (0.00 sec)
+
+mysql> select * from student s where not exists((select grade from takes where grade='A')except(select grade from takes where grade='A' and ID=s.ID));
++------+---------+------------------+----------+
+| ID   | name    | dept_name        | tot_cred |
++------+---------+------------------+----------+
+| 1000 | Kshitiz | Computer Science |       80 |
+| 1001 | Mike    | Computer science |       70 |
++------+---------+------------------+----------+
+2 rows in set (0.01 sec)
+
+mysql> select count(*) from takes where course_id in(select sec_id from course)exists(selec
+t  ;)
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'exists(select' at line 1
+    -> select count(*) from students where ID in(select ID from takes where course_id in(select course_id from instructor where name='Korth'));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ') 
+select count(*) from students where ID in(select ID from takes where course_i' at line 1
+mysql> select course_id from takes where ID=1000;
++-----------+
+| course_id |
++-----------+
+| CS-2201   |
+| MA-201    |
++-----------+
+2 rows in set (0.00 sec)
+
+mysql> select course_id from takes where ID=1001;
++-----------+
+| course_id |
++-----------+
+| CS-2201   |
+| CS-3201   |
++-----------+
+2 rows in set (0.00 sec)
+
+mysql> select course_id from takes where grade='A';
++-----------+
+| course_id |
++-----------+
+| CS-2201   |
+| CS-2201   |
+| CS-3201   |
++-----------+
+
+mysql> select ID from takes t where not exists((select course_id from takes where grade='A')except(select course_id from takes where ID=t.ID));
++------+
+| ID   |
++------+
+| 1001 |
+| 1001 |
++------+
+2 rows in set (0.00 sec)
+
+mysql> select * from student where ID in(select ID from takes t where not exists((select course_id from takes where grade='A')except(select course_id from takes where ID=t.ID)));
++------+------+------------------+----------+
+| ID   | name | dept_name        | tot_cred |
++------+------+------------------+----------+
+| 1001 | Mike | Computer science |       70 |
++------+------+------------------+----------+
+1 row in set (0.01 sec)
+
+mysql> select name from student where dept_name in(select dept_name from course where dept_name='Computer Science');
++---------+
+| name    |
++---------+
+| Kshitiz |
+| Mike    |
++---------+
+2 rows in set (0.00 sec)
+
+
